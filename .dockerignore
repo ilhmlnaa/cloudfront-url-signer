@@ -1,0 +1,9 @@
+.env
+node_modules
+.turbo
+.git
+.gitignore
+.dockerignore
+.next
+.vscode
+.idea

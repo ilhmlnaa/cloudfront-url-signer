@@ -1,0 +1,31 @@
+{
+  "name": "cloudfront-signed",
+  "private": true,
+  "scripts": {
+    "build": "turbo run build",
+    "dev": "turbo run dev --filter=web --filter=backend",
+    "dev:web": "npm run --workspace web dev",
+    "dev:web:turbo": "npm run --workspace web dev:turbo",
+    "dev:backend": "npm run --workspace backend dev",
+    "start": "turbo run start --filter=web --filter=backend",
+    "start:web": "npm run --workspace web start",
+    "start:backend": "npm run --workspace backend start",
+    "start:prod": "npm run --filter=web --filter=backend",
+    "lint": "turbo run lint",
+    "format": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "check-types": "turbo run check-types"
+  },
+  "devDependencies": {
+    "prettier": "^3.7.4",
+    "turbo": "^2.9.3",
+    "typescript": "5.9.2"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "packageManager": "npm@10.9.3",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ]
+}
