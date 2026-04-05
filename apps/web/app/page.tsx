@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useMemo, useState } from "react";
+import { useActionState, useMemo, useState, useRef, useEffect } from "react";
 import Header from "../components/Header";
 import UrlForm, { expiryOptions } from "../components/UrlForm";
 import ConfigurationInfo from "../components/ConfigurationInfo";
@@ -31,11 +31,19 @@ export default function Home() {
     initialActionState,
   );
 
+  const resultRef = useRef<HTMLDivElement>(null);
+
   const isResultVisible = actionState.submittedAt > lastResetAt;
   const resolvedUrl = isResultVisible ? actionState.resolvedUrl : "";
   const signedUrl = isResultVisible ? actionState.signedUrl : "";
   const expiresAt = isResultVisible ? actionState.expiresAt : "";
   const error = isResultVisible ? actionState.error : "";
+
+  useEffect(() => {
+    if (isResultVisible && signedUrl) {
+      resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [actionState.submittedAt, isResultVisible, signedUrl]);
 
   const formattedExpiry = useMemo(() => {
     if (!expiresAt) {
@@ -102,13 +110,15 @@ export default function Home() {
           />
         </div>
 
-        <ResultSection
-          signedUrl={signedUrl}
-          resolvedUrl={resolvedUrl}
-          formattedExpiry={formattedExpiry}
-          handleCopy={handleCopy}
-          copyStatus={copyStatus}
-        />
+        <div ref={resultRef} className="scroll-mt-8">
+          <ResultSection
+            signedUrl={signedUrl}
+            resolvedUrl={resolvedUrl}
+            formattedExpiry={formattedExpiry}
+            handleCopy={handleCopy}
+            copyStatus={copyStatus}
+          />
+        </div>
       </div>
     </main>
   );
