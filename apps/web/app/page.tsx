@@ -1,60 +1,41 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { useActionState, useMemo, useState } from "react";
 import Header from "../components/Header";
 import UrlForm, { expiryOptions } from "../components/UrlForm";
 import ConfigurationInfo from "../components/ConfigurationInfo";
 import ResultSection from "../components/ResultSection";
+import {
+  generateSignedUrlAction,
+  type GenerateSignedUrlState,
+} from "./actions";
 
-type SignedUrlResponse = {
-  originalResource: string;
-  resolvedUrl: string;
-  signedUrl: string;
-  expiresAt: string;
+const initialActionState: GenerateSignedUrlState = {
+  error: "",
+  resolvedUrl: "",
+  signedUrl: "",
+  expiresAt: "",
+  submittedAt: 0,
 };
-
-type ErrorResponse = {
-  error: string;
-};
-
-const apiBaseUrl =
-  process.env.NEXT_PUBLIC_API_BASE_URL?.trim() || "http://localhost:4000";
-
-function isSignedUrlResponse(payload: unknown): payload is SignedUrlResponse {
-  return (
-    typeof payload === "object" &&
-    payload !== null &&
-    "signedUrl" in payload &&
-    typeof payload.signedUrl === "string" &&
-    "expiresAt" in payload &&
-    typeof payload.expiresAt === "string" &&
-    "resolvedUrl" in payload &&
-    typeof payload.resolvedUrl === "string" &&
-    "originalResource" in payload &&
-    typeof payload.originalResource === "string"
-  );
-}
-
-function isErrorResponse(payload: unknown): payload is ErrorResponse {
-  return (
-    typeof payload === "object" &&
-    payload !== null &&
-    "error" in payload &&
-    typeof payload.error === "string"
-  );
-}
 
 export default function Home() {
   const [resource, setResource] = useState("");
-  const [resolvedUrl, setResolvedUrl] = useState("");
-  const [signedUrl, setSignedUrl] = useState("");
-  const [expiresAt, setExpiresAt] = useState("");
-  const [error, setError] = useState("");
   const [copyStatus, setCopyStatus] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [lastResetAt, setLastResetAt] = useState(0);
   const [selectedExpiry, setSelectedExpiry] =
     useState<(typeof expiryOptions)[number]["value"]>("60");
-  const [customExpirySeconds, setCustomExpirySeconds] = useState("60");
+  const [customExpiryAt, setCustomExpiryAt] = useState("");
+
+  const [actionState, formAction, isSubmitting] = useActionState(
+    generateSignedUrlAction,
+    initialActionState,
+  );
+
+  const isResultVisible = actionState.submittedAt > lastResetAt;
+  const resolvedUrl = isResultVisible ? actionState.resolvedUrl : "";
+  const signedUrl = isResultVisible ? actionState.signedUrl : "";
+  const expiresAt = isResultVisible ? actionState.expiresAt : "";
+  const error = isResultVisible ? actionState.error : "";
 
   const formattedExpiry = useMemo(() => {
     if (!expiresAt) {
@@ -69,62 +50,11 @@ export default function Home() {
 
   const effectiveExpirySeconds =
     selectedExpiry === "custom"
-      ? Number(customExpirySeconds || 0)
+      ? Math.max(
+          0,
+          Math.floor((Date.parse(customExpiryAt) - Date.now()) / 1000),
+        )
       : Number(selectedExpiry);
-
-  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    setIsSubmitting(true);
-    setError("");
-    setResolvedUrl("");
-    setSignedUrl("");
-    setExpiresAt("");
-    setCopyStatus("");
-
-    try {
-      if (selectedExpiry === "custom") {
-        if (
-          !Number.isInteger(effectiveExpirySeconds) ||
-          effectiveExpirySeconds <= 0
-        ) {
-          throw new Error("Custom expiry must be a positive integer.");
-        }
-      }
-
-      const response = await fetch(`${apiBaseUrl}/api/signed-url`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          resource,
-          expiresInSeconds: effectiveExpirySeconds,
-        }),
-      });
-
-      const payload: unknown = await response.json();
-
-      if (!response.ok || !isSignedUrlResponse(payload)) {
-        throw new Error(
-          isErrorResponse(payload)
-            ? payload.error
-            : "Failed to generate signed URL.",
-        );
-      }
-
-      setResolvedUrl(payload.resolvedUrl);
-      setSignedUrl(payload.signedUrl);
-      setExpiresAt(payload.expiresAt);
-    } catch (caughtError) {
-      setError(
-        caughtError instanceof Error
-          ? caughtError.message
-          : "An unknown error occurred.",
-      );
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
 
   const handleCopy = async () => {
     if (!signedUrl) {
@@ -141,13 +71,10 @@ export default function Home() {
 
   const handleReset = () => {
     setResource("");
-    setResolvedUrl("");
-    setSignedUrl("");
-    setExpiresAt("");
-    setError("");
     setCopyStatus("");
     setSelectedExpiry("60");
-    setCustomExpirySeconds("60");
+    setCustomExpiryAt("");
+    setLastResetAt(Date.now());
   };
 
   return (
@@ -157,20 +84,20 @@ export default function Home() {
 
         <div className="grid gap-6 lg:grid-cols-[1.5fr_1fr]">
           <UrlForm
+            formAction={formAction}
             resource={resource}
             setResource={setResource}
             selectedExpiry={selectedExpiry}
             setSelectedExpiry={setSelectedExpiry}
-            customExpirySeconds={customExpirySeconds}
-            setCustomExpirySeconds={setCustomExpirySeconds}
-            handleSubmit={handleSubmit}
+            customExpiryAt={customExpiryAt}
+            setCustomExpiryAt={setCustomExpiryAt}
             handleReset={handleReset}
             isSubmitting={isSubmitting}
             error={error}
           />
 
           <ConfigurationInfo
-            apiBaseUrl={apiBaseUrl}
+            apiEndpoint="Server Action -> backend /api/signed-url"
             effectiveExpirySeconds={effectiveExpirySeconds}
           />
         </div>

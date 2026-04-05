@@ -1,4 +1,4 @@
-import { FormEvent } from "react";
+import { FormHTMLAttributes } from "react";
 
 export const expiryOptions = [
   { label: "1 minute", value: "60" },
@@ -9,26 +9,26 @@ export const expiryOptions = [
 ] as const;
 
 interface UrlFormProps {
+  formAction: NonNullable<FormHTMLAttributes<HTMLFormElement>["action"]>;
   resource: string;
   setResource: (value: string) => void;
   selectedExpiry: (typeof expiryOptions)[number]["value"];
   setSelectedExpiry: (value: (typeof expiryOptions)[number]["value"]) => void;
-  customExpirySeconds: string;
-  setCustomExpirySeconds: (value: string) => void;
-  handleSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  customExpiryAt: string;
+  setCustomExpiryAt: (value: string) => void;
   handleReset: () => void;
   isSubmitting: boolean;
   error: string;
 }
 
 export default function UrlForm({
+  formAction,
   resource,
   setResource,
   selectedExpiry,
   setSelectedExpiry,
-  customExpirySeconds,
-  setCustomExpirySeconds,
-  handleSubmit,
+  customExpiryAt,
+  setCustomExpiryAt,
   handleReset,
   isSubmitting,
   error,
@@ -36,7 +36,7 @@ export default function UrlForm({
   return (
     <form
       className="rounded-3xl border border-white/10 bg-slate-900/80 p-8 shadow-xl shadow-slate-950/30"
-      onSubmit={handleSubmit}
+      action={formAction}
     >
       <label
         htmlFor="asset-resource"
@@ -46,6 +46,7 @@ export default function UrlForm({
       </label>
       <input
         id="asset-resource"
+        name="resource"
         type="text"
         value={resource}
         onChange={(event) => setResource(event.target.value)}
@@ -55,8 +56,9 @@ export default function UrlForm({
       />
       <p className="mt-2 text-sm text-slate-400">
         Relative paths such as{" "}
-        <span className="text-slate-200">/assets/video/video-sample-6.mp4</span> will be
-        combined with <span className="text-sky-300">CLOUDFRONT_BASE_URL</span> on the
+        <span className="text-slate-200">/assets/video/video-sample-6.mp4</span>{" "}
+        will be combined with{" "}
+        <span className="text-sky-300">CLOUDFRONT_BASE_URL</span> on the
         backend.
       </p>
 
@@ -70,10 +72,11 @@ export default function UrlForm({
           </label>
           <select
             id="expiry-preset"
+            name="selectedExpiry"
             value={selectedExpiry}
             onChange={(event) =>
               setSelectedExpiry(
-                event.target.value as (typeof expiryOptions)[number]["value"]
+                event.target.value as (typeof expiryOptions)[number]["value"],
               )
             }
             className="mt-3 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-50 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-400/20"
@@ -84,27 +87,31 @@ export default function UrlForm({
               </option>
             ))}
           </select>
+          <p className="mt-2 text-xs text-slate-400">
+            Select <span className="text-slate-200">Custom</span> to enable date
+            and time input.
+          </p>
         </div>
 
         <div>
           <label
-            htmlFor="custom-expiry"
+            htmlFor="custom-expiry-at"
             className="text-sm font-semibold text-slate-200"
           >
-            Custom seconds
+            Expire at (Custom)
           </label>
           <input
-            id="custom-expiry"
-            type="number"
-            min="1"
-            max="604800"
-            step="1"
-            inputMode="numeric"
-            value={customExpirySeconds}
-            onChange={(event) => setCustomExpirySeconds(event.target.value)}
+            id="custom-expiry-at"
+            name="customExpiryAt"
+            type="datetime-local"
+            value={customExpiryAt}
+            onChange={(event) => setCustomExpiryAt(event.target.value)}
             disabled={selectedExpiry !== "custom"}
-            className="mt-3 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-50 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-400/20 disabled:cursor-not-allowed disabled:opacity-50"
+            className="mt-3 w-full rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3 text-sm text-slate-50 outline-none transition focus:border-sky-400 focus:ring-4 focus:ring-sky-400/20 disabled:cursor-not-allowed disabled:border-slate-800 disabled:bg-slate-900/60 disabled:text-slate-500 disabled:opacity-100"
           />
+          <p className="mt-2 text-xs text-slate-400">
+            This field is available only when Expiry is set to Custom.
+          </p>
         </div>
       </div>
 

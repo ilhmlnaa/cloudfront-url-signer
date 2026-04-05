@@ -2,7 +2,7 @@
   "$schema": "https://turborepo.dev/schema.json",
   "ui": "tui",
   "globalEnv": [
-    "NEXT_PUBLIC_API_BASE_URL",
+    "API_BASE_URL",
     "PORT",
     "CLIENT_ORIGIN",
     "CLOUDFRONT_BASE_URL",

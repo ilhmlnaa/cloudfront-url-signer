@@ -1,10 +1,10 @@
 interface ConfigurationInfoProps {
-  apiBaseUrl: string;
+  apiEndpoint: string;
   effectiveExpirySeconds: number;
 }
 
 export default function ConfigurationInfo({
-  apiBaseUrl,
+  apiEndpoint,
   effectiveExpirySeconds,
 }: ConfigurationInfoProps) {
   return (
@@ -13,9 +13,11 @@ export default function ConfigurationInfo({
       <dl className="mt-5 space-y-4 text-sm text-slate-300">
         <div>
           <dt className="font-medium text-slate-200">API Endpoint</dt>
-          <dd className="mt-1 break-all text-sky-300">
-            {apiBaseUrl}/api/signed-url
-          </dd>
+          <dd className="mt-1 break-all text-sky-300">{apiEndpoint}</dd>
+        </div>
+        <div>
+          <dt className="font-medium text-slate-200">Execution</dt>
+          <dd className="mt-1">Server Action (Next.js App Router)</dd>
         </div>
         <div>
           <dt className="font-medium text-slate-200">Method</dt>
@@ -24,12 +26,18 @@ export default function ConfigurationInfo({
         <div>
           <dt className="font-medium text-slate-200">Body</dt>
           <dd className="mt-1">
-            {"{ resource: string, expiresInSeconds?: number }"}
+            {"{ resource: string, expiresInSeconds: number }"}
           </dd>
         </div>
         <div>
           <dt className="font-medium text-slate-200">Resource Input</dt>
           <dd className="mt-1">Full URL or relative path</dd>
+        </div>
+        <div>
+          <dt className="font-medium text-slate-200">Custom Expiry</dt>
+          <dd className="mt-1">
+            Uses date & time input (converted to seconds)
+          </dd>
         </div>
         <div>
           <dt className="font-medium text-slate-200">Current Expiry</dt>
