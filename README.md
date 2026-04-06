@@ -97,14 +97,14 @@ cloudfront-signed/
 
 ## ✅ Prerequisites
 
-Pastikan tools berikut sudah terinstall di sistem kamu sebelum memulai:
+Ensure the following tools are installed on your system before starting:
 
-| Tool | Versi Minimum | Link |
-|------|--------------|------|
-| **Node.js** | `>= 18` | [nodejs.org](https://nodejs.org/) |
-| **npm** | `>= 10` | Sudah termasuk bersama Node.js |
-| **Git** | Latest | [git-scm.com](https://git-scm.com/) |
-| **Docker** *(opsional)* | Latest | [docker.com](https://www.docker.com/) |
+| Tool                    | Minimum Version | Link                                  |
+| ----------------------- | --------------- | ------------------------------------- |
+| **Node.js**             | `>= 18`         | [nodejs.org](https://nodejs.org/)     |
+| **npm**                 | `>= 10`         | Already included with Node.js         |
+| **Git**                 | Latest          | [git-scm.com](https://git-scm.com/)   |
+| **Docker** _(optional)_ | Latest          | [docker.com](https://www.docker.com/) |
 
 ---
 
@@ -119,47 +119,48 @@ cd cloudfront-url-signer
 
 ### 2. Install Dependencies
 
-Install semua dependencies monorepo dari root folder:
+Install all monorepo dependencies from the root folder:
 
 ```bash
 npm install
 ```
 
-Perintah ini akan menginstall semua dependencies untuk seluruh workspace (`apps/web`, `apps/backend`, dan `packages/*`) sekaligus.
+This command will install all dependencies for the entire workspace (`apps/web`, `apps/backend`, and `packages/*`) at once.
 
 ---
 
 ## ⚙️ Configuration
 
-Buat file `.env` di **root folder** proyek (bukan di dalam `apps/`):
+Create a `.env` file in the **root folder** of the project (not inside `apps/`):
 
 ```bash
-cp .env.example .env   # jika tersedia, atau buat manual
+cp .env.example .env   # if available, or create manually
 ```
 
-Isi file `.env` dengan konfigurasi berikut:
+Fill the `.env` file with the following configuration:
 
 ```env
-# Wajib diisi
+# Required
 CLOUDFRONT_BASE_URL=https://xxxxxxxxxxxxxx.cloudfront.net
 CLOUDFRONT_KEY_PAIR_ID=XXXXXXXXXXXXXXXXX
 CLOUDFRONT_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIE...\n-----END PRIVATE KEY-----"
 
-# Opsional (sudah ada nilai default)
+# Optional (default values already exist)
 PORT=4000
 CLIENT_ORIGIN=http://localhost:3000
 SIGNED_URL_EXPIRES_IN_SECONDS=60
 NODE_ENV=development
 ```
 
-> **Catatan:**
-> - `CLOUDFRONT_BASE_URL` — Base URL dari CloudFront distribution kamu (contoh: `https://d1234abcd.cloudfront.net`)
-> - `CLOUDFRONT_KEY_PAIR_ID` — ID dari CloudFront key pair (bisa ditemukan di AWS Console → CloudFront → Key Management)
-> - `CLOUDFRONT_PRIVATE_KEY` — Isi dari file `.pem` private key. Ganti baris baru dengan `\n` jika ditulis satu baris.
+> **Note:**
+>
+> - `CLOUDFRONT_BASE_URL` — Base URL of your CloudFront distribution (example: `https://d1234abcd.cloudfront.net`)
+> - `CLOUDFRONT_KEY_PAIR_ID` — ID of your CloudFront key pair (can be found in AWS Console → CloudFront → Key Management)
+> - `CLOUDFRONT_PRIVATE_KEY` — Contents of the `.pem` private key file. Replace newlines with `\n` if written on one line.
 
-### Konfigurasi Frontend
+### Frontend Configuration
 
-Jika backend berjalan di URL yang berbeda (misalnya di server), buat file `.env.local` di dalam `apps/web/`:
+If the backend is running at a different URL (for example on a server), create a `.env.local` file inside `apps/web/`:
 
 ```env
 NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
@@ -169,40 +170,40 @@ NEXT_PUBLIC_API_BASE_URL=http://localhost:4000
 
 ## 🚀 Running the Application
 
-### Mode Development
+### Development Mode
 
-Jalankan frontend (Next.js) dan backend (NestJS) secara bersamaan dari root folder:
+Run the frontend (Next.js) and backend (NestJS) simultaneously from the root folder:
 
 ```bash
 npm run dev
 ```
 
-Atau jalankan secara terpisah:
+Or run them separately:
 
 ```bash
-# Hanya frontend
+# Frontend only
 npm run dev:web
 
-# Hanya backend
+# Backend only
 npm run dev:backend
 ```
 
-Setelah berhasil dijalankan, buka browser dan akses:
+Once running successfully, open your browser and access:
 
-| Service | URL |
-|---------|-----|
-| Frontend (Next.js) | [http://localhost:3000](http://localhost:3000) |
+| Service              | URL                                            |
+| -------------------- | ---------------------------------------------- |
+| Frontend (Next.js)   | [http://localhost:3000](http://localhost:3000) |
 | Backend API (NestJS) | [http://localhost:4000](http://localhost:4000) |
 
-### Mode Production
+### Production Mode
 
-**1. Build terlebih dahulu:**
+**1. Build first:**
 
 ```bash
 npm run build
 ```
 
-**2. Jalankan aplikasi yang sudah di-build:**
+**2. Run the built application:**
 
 ```bash
 npm run start
@@ -212,7 +213,7 @@ npm run start
 
 ## 🐳 Docker & PM2 Deployment
 
-### Menggunakan Docker
+### Using Docker
 
 **1. Build Docker image:**
 
@@ -222,7 +223,7 @@ docker build \
   -t cloudfront-signer .
 ```
 
-**2. Jalankan container:**
+**2. Run the container:**
 
 ```bash
 docker run -d \
@@ -233,38 +234,38 @@ docker run -d \
   cloudfront-signer
 ```
 
-Aplikasi akan berjalan di `http://localhost:3000` dan API di `http://localhost:4000`.
+The application will run at `http://localhost:3000` and the API at `http://localhost:4000`.
 
-### Menggunakan PM2 (tanpa Docker)
+### Using PM2 (without Docker)
 
-**1. Install PM2 secara global:**
+**1. Install PM2 globally:**
 
 ```bash
 npm install -g pm2
 ```
 
-**2. Build aplikasi:**
+**2. Build the application:**
 
 ```bash
 npm run build
 ```
 
-**3. Jalankan dengan PM2:**
+**3. Run with PM2:**
 
 ```bash
 pm2 start ecosystem.config.js
 ```
 
-**Perintah PM2 yang berguna:**
+**Useful PM2 commands:**
 
 ```bash
-pm2 list              # Melihat daftar proses yang berjalan
-pm2 logs              # Melihat log semua proses
-pm2 logs backend      # Melihat log backend saja
-pm2 logs web          # Melihat log frontend saja
-pm2 restart all       # Restart semua proses
-pm2 stop all          # Hentikan semua proses
-pm2 delete all        # Hapus semua proses dari daftar PM2
+pm2 list              # View list of running processes
+pm2 logs              # View logs of all processes
+pm2 logs backend      # View backend logs only
+pm2 logs web          # View frontend logs only
+pm2 restart all       # Restart all processes
+pm2 stop all          # Stop all processes
+pm2 delete all        # Delete all processes from PM2 list
 ```
 
 ---
@@ -273,39 +274,40 @@ pm2 delete all        # Hapus semua proses dari daftar PM2
 
 ### ❌ Error: `Invalid environment configuration`
 
-Pastikan semua variabel wajib sudah diisi di file `.env`:
+Ensure all required variables are filled in the `.env` file:
+
 - `CLOUDFRONT_BASE_URL`
 - `CLOUDFRONT_KEY_PAIR_ID`
 - `CLOUDFRONT_PRIVATE_KEY`
 
-### ❌ `CLOUDFRONT_PRIVATE_KEY` tidak terbaca dengan benar
+### ❌ `CLOUDFRONT_PRIVATE_KEY` is not read correctly
 
-Jika private key disimpan satu baris, pastikan setiap baris dipisah dengan `\n`:
+If the private key is stored on one line, make sure each line is separated with `\n`:
 
 ```env
 CLOUDFRONT_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nMIIEvgIBADANB...\n-----END PRIVATE KEY-----"
 ```
 
-Alternatifnya, simpan isi key apa adanya (multi-line) dengan membungkusnya dalam tanda kutip di file `.env`.
+Alternatively, save the key contents as-is (multi-line) by wrapping them in quotes in the `.env` file.
 
-### ❌ Port sudah digunakan
+### ❌ Port is already in use
 
-Jika port 3000 atau 4000 sudah dipakai, ubah nilai `PORT` di `.env` dan sesuaikan `CLIENT_ORIGIN`:
+If port 3000 or 4000 is already in use, change the `PORT` value in `.env` and adjust `CLIENT_ORIGIN`:
 
 ```env
 PORT=4001
 CLIENT_ORIGIN=http://localhost:3001
 ```
 
-### ❌ `npm install` gagal
+### ❌ `npm install` failed
 
-Pastikan versi Node.js kamu `>= 18`:
+Ensure your Node.js version is `>= 18`:
 
 ```bash
 node -v
 ```
 
-Jika perlu mengganti versi Node.js, gunakan [nvm](https://github.com/nvm-sh/nvm):
+If you need to change your Node.js version, use [nvm](https://github.com/nvm-sh/nvm):
 
 ```bash
 nvm install 18
